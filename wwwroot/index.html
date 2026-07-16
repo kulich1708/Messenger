@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Messenger</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
+</head>
+<body>
+  <div id="auth" class="auth">
+    <div class="card">
+      <h1>Messenger</h1>
+      <p class="hint">Войдите или создайте аккаунт</p>
+      <label>Логин<input id="login" autocomplete="username" /></label>
+      <label>Пароль<input id="password" type="password" autocomplete="current-password" /></label>
+      <div class="row">
+        <button id="btnRegister" class="secondary">Регистрация</button>
+        <button id="btnLogin">Войти</button>
+      </div>
+      <p id="authError" class="error"></p>
+    </div>
+  </div>
+
+  <div id="app" class="shell hidden">
+    <aside class="sidebar">
+      <div class="profile">
+        <div>
+          <strong id="meLabel"></strong>
+          <div id="hubStatus" class="hint">offline</div>
+        </div>
+        <div class="profile-actions">
+          <button id="btnProfile" class="secondary">Кабинет</button>
+          <button id="btnLogout" class="secondary">Выйти</button>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="btnNewPersonal" class="secondary">Новый чат</button>
+        <button id="btnNewGroup" class="secondary">Новая группа</button>
+      </div>
+
+      <div id="newPersonalBox" class="form-box hidden">
+        <label>userId собеседника<input id="personalUserId" type="number" /></label>
+        <div class="row">
+          <button id="btnCreatePersonal">Создать</button>
+          <button id="btnCancelPersonal" class="secondary">Отмена</button>
+        </div>
+      </div>
+
+      <div id="newGroupBox" class="form-box hidden">
+        <label>Название группы<input id="groupName" /></label>
+        <div class="row">
+          <button id="btnCreateGroup">Создать</button>
+          <button id="btnCancelGroup" class="secondary">Отмена</button>
+        </div>
+      </div>
+
+      <h2 class="section-title">Мои чаты</h2>
+      <ul id="chatList" class="chat-list"></ul>
+    </aside>
+
+    <section class="content">
+      <div id="emptyChat" class="empty">Выберите чат</div>
+
+      <div id="profileView" class="profile-view hidden">
+        <header class="chat-header">
+          <div>
+            <h2>Личный кабинет</h2>
+            <p id="profileMeta" class="hint"></p>
+          </div>
+          <button id="btnCloseProfile" class="secondary">К чатам</button>
+        </header>
+
+        <div class="profile-panels">
+          <div class="form-box">
+            <strong>Сменить логин</strong>
+            <label>Новый логин<input id="profileLogin" /></label>
+            <button id="btnSaveLogin">Сохранить логин</button>
+            <p id="loginMsg" class="form-msg"></p>
+          </div>
+
+          <div class="form-box">
+            <strong>Сменить пароль</strong>
+            <label>Текущий пароль<input id="currentPassword" type="password" autocomplete="current-password" /></label>
+            <label>Новый пароль<input id="newPassword" type="password" autocomplete="new-password" /></label>
+            <label>Повтор нового пароля<input id="newPasswordConfirm" type="password" autocomplete="new-password" /></label>
+            <button id="btnSavePassword">Сохранить пароль</button>
+            <p id="passwordMsg" class="form-msg"></p>
+          </div>
+        </div>
+      </div>
+
+      <div id="chatView" class="chat-view hidden">
+        <header class="chat-header">
+          <div>
+            <h2 id="chatTitle"></h2>
+            <p id="chatMeta" class="hint"></p>
+          </div>
+          <div class="search-row">
+            <input id="searchQuery" placeholder="Поиск сообщений" />
+            <button id="btnSearch" class="secondary">Найти</button>
+            <button id="btnClearSearch" class="secondary">Сброс</button>
+          </div>
+        </header>
+
+        <div id="groupTools" class="form-box owner-tools hidden">
+          <strong>Управление участниками</strong>
+          <div class="row wrap">
+            <input id="participantUserId" type="number" placeholder="userId" />
+            <select id="participantRole">
+              <option value="Writer">Writer</option>
+              <option value="Reader">Reader</option>
+            </select>
+            <button id="btnAddParticipant">Добавить</button>
+            <button id="btnRemoveParticipant" class="secondary">Удалить</button>
+          </div>
+        </div>
+
+        <button id="btnOlder" class="secondary load-older hidden">Загрузить старые</button>
+        <div id="messages" class="messages"></div>
+
+        <form id="sendForm" class="send-form">
+          <input id="messageText" placeholder="Сообщение..." autocomplete="off" />
+          <button type="submit">Отправить</button>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
