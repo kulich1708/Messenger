@@ -67,14 +67,6 @@ public class ChatService(
         await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task EnsureCanAccessAsync(int chatId, CancellationToken cancellationToken = default)
-    {
-        var chat = await GetChatWithParticipantsAsync(chatId, cancellationToken);
-
-        if (chat.FindParticipant(currentUser.UserId) is null)
-            throw new DomainException("Нет доступа к чату.");
-    }
-
     private async Task<User> GetCurrentUserAsync(CancellationToken cancellationToken)
     {
         return await users.GetByIdAsync(currentUser.UserId, cancellationToken)

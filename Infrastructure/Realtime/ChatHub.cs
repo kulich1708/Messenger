@@ -7,24 +7,8 @@ using Microsoft.AspNetCore.SignalR;
 namespace Messenger.Infrastructure.Realtime;
 
 [Authorize]
-public class ChatHub(MessageService messageService, ChatService chatService) : Hub
+public class ChatHub(MessageService messageService) : Hub
 {
-    public async Task JoinChat(int chatId)
-    {
-        try
-        {
-            await chatService.EnsureCanAccessAsync(chatId);
-            await Groups.AddToGroupAsync(Context.ConnectionId, ChatGroup(chatId));
-        }
-        catch (DomainException ex)
-        {
-            throw new HubException(ex.Message);
-        }
-    }
-
-    public Task LeaveChat(int chatId) =>
-        Groups.RemoveFromGroupAsync(Context.ConnectionId, ChatGroup(chatId));
-
     public async Task AckDelivered(int messageId)
     {
         try
@@ -68,6 +52,5 @@ public class ChatHub(MessageService messageService, ChatService chatService) : H
         return userId;
     }
 
-    public static string ChatGroup(int chatId) => $"chat:{chatId}";
     public static string UserGroup(int userId) => $"user:{userId}";
 }

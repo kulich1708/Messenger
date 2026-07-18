@@ -116,21 +116,11 @@ async function startHub() {
   });
 
   state.hub.onreconnecting(() => setHubStatus("переподключение…"));
-  state.hub.onreconnected(async () => {
-    setHubStatus("онлайн");
-    if (state.currentChatId) await state.hub.invoke("JoinChat", state.currentChatId);
-  });
+  state.hub.onreconnected(() => setHubStatus("онлайн"));
   state.hub.onclose(() => setHubStatus("оффлайн"));
 
   await state.hub.start();
   setHubStatus("онлайн");
-  if (state.currentChatId) {
-    try {
-      await state.hub.invoke("JoinChat", state.currentChatId);
-    } catch (_) {
-      state.currentChatId = null;
-    }
-  }
 }
 
 function setHubStatus(text) {
@@ -192,10 +182,6 @@ function renderChatList() {
 async function openChat(chatId) {
   hideProfile();
 
-  if (state.currentChatId && state.hub) {
-    try { await state.hub.invoke("LeaveChat", state.currentChatId); } catch (_) {}
-  }
-
   state.currentChatId = chatId;
   state.searchMode = false;
   state.oldestMessageId = null;
@@ -219,10 +205,6 @@ async function openChat(chatId) {
   $("groupTools").classList.toggle("hidden", !showOwnerTools);
 
   renderChatList();
-
-  if (state.hub?.state === signalR.HubConnectionState.Connected) {
-    await state.hub.invoke("JoinChat", chatId);
-  }
 
   const messages = await api(`/api/chats/${chatId}/messages?limit=${PAGE_SIZE}`);
   for (const m of messages) appendMessage(m, false);
@@ -364,9 +346,6 @@ function hideProfile() {
 }
 
 async function openProfile() {
-  if (state.currentChatId && state.hub) {
-    try { await state.hub.invoke("LeaveChat", state.currentChatId); } catch (_) {}
-  }
   state.currentChatId = null;
   renderChatList();
 
